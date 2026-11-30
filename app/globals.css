@@ -1017,3 +1017,20 @@ svg { width: 20px; height: 20px; stroke-width: 1.8; }
   .activities-header .album-chooser-panel { position: fixed; left: 0; right: 0; top: auto; bottom: 0; z-index: 30; width: auto; padding: 14px 16px calc(18px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; box-shadow: 0 -20px 60px rgba(58,47,39,.25); }
   .activities-header .album-chooser-panel::before { content: ""; display: block; width: 36px; height: 4px; margin: 0 auto 4px; border-radius: 2px; background: #E5DED3; }
 }
+
+/* Home-screen shortcut invitation (components/InstallShortcut.tsx). In the page flow on phones so it
+   never covers the bottom sheets and fixed buttons; a corner card on tablets, clear of the sidebar. */
+.install-shortcut { margin: 12px 14px 0; padding: 12px 12px 12px 14px; border: 1px solid #CDE6E0; border-radius: 18px; background: var(--surface); box-shadow: 0 8px 24px rgba(0,115,95,.10); }
+.install-shortcut-row { display: flex; align-items: center; gap: 12px; }
+.install-shortcut-icon { flex: none; width: 44px; height: 44px; border-radius: 12px; }
+.install-shortcut-copy { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.install-shortcut-copy strong { font-size: 14px; font-weight: 800; line-height: 1.3; }
+.install-shortcut-copy span { color: var(--muted); font-size: 12.5px; line-height: 1.35; }
+.install-shortcut-action { flex: none; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; color: #fff; background: var(--green); font-size: 14px; font-weight: 800; cursor: pointer; }
+.install-shortcut-action:hover { background: var(--green-dark); }
+.install-shortcut-close { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; color: var(--muted); background: var(--surface-2); cursor: pointer; }
+.install-shortcut-close svg { width: 16px; height: 16px; stroke-width: 2.2; }
+.install-shortcut-steps { margin: 12px 0 2px; padding: 12px 12px 0 30px; border-top: 1px solid var(--line); display: grid; gap: 6px; color: var(--ink); font-size: 13.5px; line-height: 1.45; }
+@media (min-width: 761px) {
+  .install-shortcut { position: fixed; right: 20px; bottom: 20px; z-index: 90; width: 400px; margin: 0; }
+}
