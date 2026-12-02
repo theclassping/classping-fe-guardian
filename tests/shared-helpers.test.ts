@@ -82,7 +82,7 @@ describe("payment amounts", () => {
   });
 
   it("offers online payment only for open, unlocked bills", () => {
-    const invoice = { slug: "1", month: "", feeType: "", amount: "", dueDate: "", status: "Unpaid", statusTone: "warning" as const, method: "", paidAt: "", fine: "", ...bill };
+    const invoice = { slug: "1", month: "", feeType: "", amount: "", dueDate: "", status: "Unpaid", statusLabel: "Belum dibayar", statusTone: "warning" as const, method: "", paidAt: "", fine: "", ...bill };
     expect(isPayableOnline(invoice)).toBe(true);
     expect(isPayableOnline({ ...invoice, pendingGatewayPayment: { id: 5 } })).toBe(false);
   });

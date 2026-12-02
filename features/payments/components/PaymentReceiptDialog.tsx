@@ -77,7 +77,7 @@ export default function PaymentReceiptDialog({ child, invoices, triggerLabel = "
             <div><span>Periode</span><strong>{selected?.month || "—"}</strong></div>
             <p>Jumlah yang dikirim <strong>{selected ? rupiah(remainingBefore) : "—"}</strong></p>
           </div>
-          <label>Metode pembayaran<select value={method} onChange={(event) => setMethod(event.target.value)}><option value="cash">Cash</option><option value="bank_transfer">Bank Transfer</option></select></label>
+          <label>Metode pembayaran<select value={method} onChange={(event) => setMethod(event.target.value)}><option value="cash">Tunai</option><option value="bank_transfer">Transfer Bank</option></select></label>
           <div className="payment-upload-field">
             <span className="payment-upload-label" id="receipt-upload-label">Unggah bukti pembayaran</span>
             <div className={`file-drop${isDraggingFile ? " is-dragging" : ""}`} aria-labelledby="receipt-upload-label" onDragOver={(event) => { event.preventDefault(); setIsDraggingFile(true); }} onDragLeave={() => setIsDraggingFile(false)} onDrop={acceptDroppedFile}>
