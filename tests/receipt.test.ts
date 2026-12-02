@@ -14,6 +14,7 @@ const paidInvoice: Invoice = {
   paidAmount: 250000,
   dueDate: "30 Oktober 2026",
   status: "Paid",
+  statusLabel: "Lunas",
   statusTone: "success",
   method: "Bank Transfer",
   paidAt: "Rabu, 28 Oktober 2026 pukul 04.23",

@@ -47,7 +47,7 @@ export default function PaymentList({ items: invoices, studentId, gatewayEnabled
       )}
       <div className="payment-tools panel">
         <label className="list-search"><Search /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cari jenis tagihan atau kode tagihan..." /></label>
-        <select aria-label="Filter status pembayaran" value={status} onChange={(event) => setStatus(event.target.value)}><option value="all">Semua status</option><option value="unpaid">Unpaid</option><option value="payment_submitted">Payment Submitted</option><option value="paid">Paid</option><option value="overdue">Overdue</option></select>
+        <select aria-label="Filter status pembayaran" value={status} onChange={(event) => setStatus(event.target.value)}><option value="all">Semua status</option><option value="unpaid">Belum dibayar</option><option value="payment_submitted">Menunggu verifikasi</option><option value="paid">Lunas</option><option value="overdue">Terlambat</option></select>
       </div>
       <div className={`payment-list panel${gatewayEnabled ? " with-select" : ""}`}>
         <div className="payment-row payment-row-head">{gatewayEnabled && <span aria-hidden="true" />}<span>Jenis Tagihan</span><span>Jumlah</span><span>Jatuh tempo</span><span>Status</span><span /></div>
@@ -65,7 +65,7 @@ export default function PaymentList({ items: invoices, studentId, gatewayEnabled
                 <span>{invoicePaymentState(invoice) === "paid" ? "Lunas" : invoice.amount}</span>
                 <span>{invoice.dueDate}</span>
                 <span className="payment-row-status">
-                  <span className={`status-badge ${invoice.statusTone}`}>{invoice.status}</span>
+                  <span className={`status-badge ${invoice.statusTone}`}>{invoice.statusLabel}</span>
                   {invoice.pendingGatewayPayment && <small className="gateway-pending-tag">Menunggu pembayaran online</small>}
                 </span>
                 <ArrowRight />

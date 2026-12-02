@@ -5,7 +5,7 @@ import { greetingFor, latestActivity, latestOpenInvoice } from "@/features/dashb
 
 const baseInvoice: Invoice = {
   slug: "1", month: "Oktober 2026", feeType: "SPP", amount: "Rp 500.000", billAmount: 500000, paidAmount: 0,
-  dueDate: "30 Oktober 2026", status: "Unpaid", statusTone: "warning", method: "", paidAt: "—", fine: "Tidak ada",
+  dueDate: "30 Oktober 2026", status: "Unpaid", statusLabel: "Belum dibayar", statusTone: "warning", method: "", paidAt: "—", fine: "Tidak ada",
 };
 const invoice = (overrides: Partial<Invoice>): Invoice => ({ ...baseInvoice, ...overrides });
 

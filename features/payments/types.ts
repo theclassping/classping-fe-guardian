@@ -11,7 +11,10 @@ export type Invoice = {
   billAmount: number;
   paidAmount: number;
   dueDate: string;
+  /** Backend status, used for payment logic and filtering; never shown to the parent. */
   status: string;
+  /** The status as the parent reads it, in Indonesian. */
+  statusLabel: string;
   statusTone: "warning" | "success" | "late" | "partial";
   method: string;
   paidAt: string;
