@@ -1,4 +1,4 @@
-import type { StudentPhoto } from "@/features/activities/visibility";
+import type { ActivityMedia, StudentPhoto } from "@/features/activities/visibility";
 
 /** An activity as the list and detail pages show it. */
 export type Activity = {
@@ -9,13 +9,16 @@ export type Activity = {
   emoji: string;
   secondaryEmoji: string;
   tone: "peach" | "mint" | "lavender" | "blue";
+  /** Number of photos; videos are counted in `videos`. */
   photos: number;
+  videos: number;
   summary: string;
   description: string;
   teacher: string;
   teacherNote: string;
   skills: string[];
-  imageUrls?: string[];
+  /** Photos and videos in the teacher's order. */
+  media?: ActivityMedia[];
   /** ISO timestamp of the activity, used to pick the latest one. */
   occurredAt?: string;
 };

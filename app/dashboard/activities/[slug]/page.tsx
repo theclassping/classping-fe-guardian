@@ -15,7 +15,7 @@ export default async function ActivityDetail({ params }: { params: Promise<{ slu
     <article className="detail-page">
       <Link className="back-link" href="/dashboard/activities"><ArrowLeft /> Kembali ke aktivitas</Link>
       <section className="detail-hero panel">
-        <div className={`detail-art ${activity.tone}`}><ActivityMediaSlider images={activity.imageUrls} emoji={activity.emoji} title={activity.title} /></div>
+        <div className={`detail-art ${activity.tone}`}><ActivityMediaSlider media={activity.media} emoji={activity.emoji} title={activity.title} /></div>
         <div className="detail-hero-copy">
           <span className="activity-date"><CalendarDays /> {activity.date} · {activity.time}</span>
           <h1>{activity.title}</h1>
@@ -25,7 +25,7 @@ export default async function ActivityDetail({ params }: { params: Promise<{ slu
       </section>
       <section className="detail-grid">
         <div className="note-card panel"><span className="note-avatar">{activity.teacher.slice(3, 5)}</span><div><small>CATATAN {activity.teacher.toUpperCase()}</small><h2>Perkembangan yang terlihat</h2><p>{activity.teacherNote}</p></div><Sparkles /></div>
-        <div className="privacy-card panel"><LockKeyhole /><div><h2>Privasi anak terjaga</h2><p>Foto individual dan catatan {child.nickname || child.firstName} hanya dapat dilihat oleh wali yang terhubung. Foto bersama dibagikan kepada wali peserta kegiatan.</p></div></div>
+        <div className="privacy-card panel"><LockKeyhole /><div><h2>Privasi anak terjaga</h2><p>Foto, video individual, dan catatan {child.nickname || child.firstName} hanya dapat dilihat oleh wali yang terhubung. Foto dan video bersama dibagikan kepada wali peserta kegiatan.</p></div></div>
       </section>
     </article>
   );

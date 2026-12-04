@@ -2,7 +2,7 @@
 import { positiveId, recordsOrNull } from "@/lib/records";
 import { get } from "@/lib/server-api";
 import { UNKNOWN_TEACHER, activityMatchesStudent, teacherForActivity, type TeacherCache } from "@/features/activities/api";
-import { photosForStudent } from "@/features/activities/visibility";
+import { mediaKindOf, photosForStudent } from "@/features/activities/visibility";
 import type { ApiActivity } from "@/features/activities/types";
 import type { ChildProfile, GuardianSchool } from "@/features/family/types";
 import { periodRange, type Period } from "@/features/album/core/period";
@@ -24,7 +24,8 @@ async function albumActivity(item: ApiActivity, studentId: number, cache: Teache
   const date = item.activity_date?.slice(0, 10);
   if (id == null || !date) return null;
   const photos = photosForStudent(item.activity_images, studentId)
-    .filter((image) => Boolean(image.image_url))
+    // The printed album holds photos only; videos stay on the activity pages.
+    .filter((image) => Boolean(image.image_url) && mediaKindOf(image) === "image")
     .map((image, index) => ({ id: String(image.id ?? `${id}-${index}`), url: image.image_url as string, caption: image.caption?.trim() || undefined }));
   // Remarks come in their own list; older backends put them on the student links.
   const remark = ((item.student_remarks ?? []).find((note) => positiveId(note.student_id) === studentId)?.remark
