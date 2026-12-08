@@ -2,7 +2,7 @@
 import { formatDateTime, formatLongDate, formatMonthYear, rupiah, titleize } from "@/lib/format";
 import { positiveId, records, recordsOrNull } from "@/lib/records";
 import { get, getWithStatus } from "@/lib/server-api";
-import { invoicePaymentState, isVerifiedPayment, latestPayment, remainingAmount, verifiedPaymentProofUrl } from "@/features/payments/helpers";
+import { invoicePaymentState, invoiceStatusLabel, isVerifiedPayment, paymentMethodLabel, latestPayment, remainingAmount, verifiedPaymentProofUrl } from "@/features/payments/helpers";
 import type { ApiInvoice, ApiPayableInvoice, ApiPayment, Invoice } from "@/features/payments/types";
 
 /** Badge colour for an invoice status from the backend. */
@@ -35,8 +35,9 @@ function mapInvoice(item: ApiInvoice, payment = item.payment || latestPayment(it
     paidAmount,
     dueDate: formatLongDate(item.due_date, "Belum tersedia"),
     status: apiStatus ? titleize(apiStatus) : paid ? "Lunas" : paidAmount > 0 ? `Sebagian · sisa ${money(remaining)}` : "Menunggu pembayaran",
+    statusLabel: apiStatus ? invoiceStatusLabel(apiStatus) : paid ? "Lunas" : paidAmount > 0 ? `Sebagian · sisa ${money(remaining)}` : "Menunggu pembayaran",
     statusTone: apiStatus ? statusTone(apiStatus) : paid ? "success" : paidAmount > 0 ? "partial" : "warning",
-    method: titleize(item.payment_method || payment?.payment_method),
+    method: paymentMethodLabel(item.payment_method || payment?.payment_method),
     paidAt: paymentDateTime(paymentDate),
     fine: "Tidak ada",
     paymentSubmitted: state === "submitted",
