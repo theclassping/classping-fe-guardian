@@ -3,7 +3,7 @@ import { asSentence, formatMonthYear, titleize } from "@/lib/format";
 import { publishedActivitiesFor, teacherForActivity, type TeacherCache } from "@/features/activities/api";
 import type { ApiActivity } from "@/features/activities/types";
 import { studentInvoicesFor } from "@/features/payments/api";
-import { isVerifiedPayment, latestPayment } from "@/features/payments/helpers";
+import { invoiceStatusLabel, isVerifiedPayment, latestPayment } from "@/features/payments/helpers";
 import type { ApiInvoice } from "@/features/payments/types";
 
 export type GuardianNotification = {
@@ -32,7 +32,7 @@ async function activityNotification(item: ApiActivity, teacherCache: TeacherCach
 function paymentNotification(item: ApiInvoice): GuardianNotification | null {
   if (!item.id) return null;
   const occurredAt = item.updated_at || item.created_at || item.invoice_date;
-  const status = item.status ? titleize(item.status) : "Status diperbarui";
+  const status = item.status ? invoiceStatusLabel(item.status) : "Status diperbarui";
   const payment = item.payment || latestPayment(item.payments);
   const invoiceStatus = String(item.status || "").toLowerCase();
   const rejected = payment?.status === "rejected" && invoiceStatus === "unpaid";
@@ -47,7 +47,8 @@ function paymentNotification(item: ApiInvoice): GuardianNotification | null {
           ? "Tagihan Anda belum dibayar. Silakan unggah bukti pembayaran untuk melanjutkan."
           : `Status tagihan Anda: ${status.toLowerCase()}.`;
   return {
-    id: `payment:${item.id}:${occurredAt || status}`,
+    // The id keeps the backend wording so notifications already marked as read stay read.
+    id: `payment:${item.id}:${occurredAt || (item.status ? titleize(item.status) : "Status diperbarui")}`,
     kind: "payment",
     title: `Tagihan ${formatMonthYear(item.invoice_date, item.invoice_no || "Tagihan")}`,
     copy,

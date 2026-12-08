@@ -21,7 +21,7 @@ const rejectedPayment = {
 };
 const invoice: Invoice = {
   slug: "23", month: "Oktober 2026", feeType: "SPP", amount: "Rp 20.000",
-  billAmount: 20000, paidAmount: 0, dueDate: "31 Oktober 2026", status: "Unpaid",
+  billAmount: 20000, paidAmount: 0, dueDate: "31 Oktober 2026", status: "Unpaid", statusLabel: "Belum dibayar",
   statusTone: "warning", method: "Bank Transfer", paymentMethod: "bank_transfer", paidAt: "—", fine: "Tidak ada",
 };
 let payloads: Record<string, unknown>;
@@ -106,7 +106,7 @@ describe("guardian payment lifecycle", () => {
     payloads[`${apiOrigin}/api/student-invoices/?student_id=6`] = [{ ...invoiceRecord, payment: rejectedPayment }];
     const { invoicesForBackend } = await import("@/features/payments/api");
     const mapped = await invoicesForBackend(6);
-    expect(mapped?.[0]).toMatchObject({ status: "Unpaid", statusTone: "warning", paymentSubmitted: false, paymentId: 12 });
+    expect(mapped?.[0]).toMatchObject({ status: "Unpaid", statusLabel: "Belum dibayar", statusTone: "warning", paymentSubmitted: false, paymentId: 12 });
     expect(mapped?.[0].proofUrl).toBeUndefined();
   });
 

@@ -1,8 +1,46 @@
+import { titleize } from "@/lib/format";
 import { proxyUrl } from "@/lib/routes";
 import type { ApiPayment, Invoice } from "@/features/payments/types";
 
 function normalizedStatus(status?: string) {
   return (status || "").trim().toLowerCase().replace(/\s+/g, "_");
+}
+
+const INVOICE_STATUS_LABELS: Record<string, string> = {
+  unpaid: "Belum dibayar",
+  overdue: "Terlambat",
+  late: "Terlambat",
+  payment_submitted: "Menunggu verifikasi",
+  submitted: "Menunggu verifikasi",
+  paid: "Lunas",
+  paid_full: "Lunas",
+  completed: "Lunas",
+  verified: "Lunas",
+  approved: "Lunas",
+  partial: "Dibayar sebagian",
+  partially_paid: "Dibayar sebagian",
+  rejected: "Ditolak",
+  cancelled: "Dibatalkan",
+  canceled: "Dibatalkan",
+};
+
+const PAYMENT_METHOD_LABELS: Record<string, string> = {
+  cash: "Tunai",
+  bank_transfer: "Transfer Bank",
+  qris: "QRIS",
+  virtual_account: "Virtual Account",
+  e_wallet: "E-Wallet",
+  credit_card: "Kartu Kredit",
+};
+
+/** Indonesian label for a backend invoice status; an unknown status is shown as the backend wrote it. */
+export function invoiceStatusLabel(status?: string) {
+  return INVOICE_STATUS_LABELS[normalizedStatus(status)] || titleize(status);
+}
+
+/** Indonesian label for a backend payment method; "—" when there is none. */
+export function paymentMethodLabel(method?: string) {
+  return PAYMENT_METHOD_LABELS[normalizedStatus(method)] || titleize(method);
 }
 
 export function invoicePaymentState(invoice: Pick<Invoice, "status" | "billAmount" | "paidAmount">) {
