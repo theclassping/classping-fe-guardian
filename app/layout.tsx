@@ -1,5 +1,6 @@
 import "./globals.css";
 import type { Metadata } from "next";
+import InstallShortcut from "@/components/InstallShortcut";
 
 export const metadata: Metadata = {
   title: {
@@ -8,8 +9,9 @@ export const metadata: Metadata = {
   },
   description:
     "Portal wali murid untuk mengikuti aktivitas, perkembangan, dan administrasi sekolah anak.",
-  // Label under the icon when the portal is added to an iPhone home screen.
-  appleWebApp: { capable: false, title: "ClassPing" },
+  // Label under the icon when the portal is added to an iPhone home screen,
+  // where it then opens like an app, without the browser bars.
+  appleWebApp: { capable: true, title: "ClassPing", statusBarStyle: "default" },
 };
 
 export default function RootLayout({
@@ -27,7 +29,10 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <InstallShortcut />
+        {children}
+      </body>
     </html>
   );
 }
