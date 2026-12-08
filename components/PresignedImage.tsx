@@ -1,16 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import type { ComponentProps } from "react";
-
-// Presigned photo URLs can reach the browser with as little as ten minutes left.
-// When one has expired (403), refresh the page data to get fresh URLs. Refreshes
-// are spaced out so a photo that is genuinely missing cannot cause a loop.
-const REFRESH_COOLDOWN_MS = 60_000;
-let lastRefreshAt = 0;
+import { useRefreshExpiredMedia } from "@/components/useRefreshExpiredMedia";
 
 export default function PresignedImage({ onError, alt, ...props }: ComponentProps<"img">) {
-  const router = useRouter();
+  const refreshExpired = useRefreshExpiredMedia();
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -18,9 +12,7 @@ export default function PresignedImage({ onError, alt, ...props }: ComponentProp
       alt={alt}
       onError={(event) => {
         onError?.(event);
-        if (Date.now() - lastRefreshAt < REFRESH_COOLDOWN_MS) return;
-        lastRefreshAt = Date.now();
-        router.refresh();
+        refreshExpired();
       }}
     />
   );

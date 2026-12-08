@@ -1018,6 +1018,23 @@ svg { width: 20px; height: 20px; stroke-width: 1.8; }
   .activities-header .album-chooser-panel::before { content: ""; display: block; width: 36px; height: 4px; margin: 0 auto 4px; border-radius: 2px; background: #E5DED3; }
 }
 
+/* Activity videos: played in place on the list and detail pages, a still with a play badge in thumbnails. */
+.post-carousel video.post-image, .detail-media-slider video { width: 100%; height: 100%; object-fit: contain; background: #1d1712; }
+.detail-media-slider video { min-height: 360px; }
+.post-carousel.is-video::after, .post-carousel.is-video .post-dots, .detail-art:has(.detail-media-slider.is-video)::after { display: none; }
+.post-carousel.is-video > button, .detail-media-slider.is-video > button { top: 40%; }
+.gd-feature-art > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.gd-more-thumb { position: relative; }
+.gd-more-thumb video { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.media-play-badge { position: absolute; z-index: 1; top: 50%; left: 50%; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: rgba(58,47,39,.62); transform: translate(-50%, -50%); pointer-events: none; }
+.media-play-badge svg { width: 20px; height: 20px; margin-left: 2px; fill: currentColor; }
+.gd-more-thumb .media-play-badge { width: 22px; height: 22px; }
+.gd-more-thumb .media-play-badge svg { width: 10px; height: 10px; margin-left: 1px; }
+.video-fallback { position: relative; z-index: 1; display: grid; justify-items: center; gap: 8px; padding: 24px; color: #fff; text-align: center; font-size: 13px; font-weight: 700; }
+.video-fallback > svg { width: 34px; height: 34px; fill: currentColor; opacity: .85; }
+.video-fallback a { padding: 8px 14px; border-radius: 999px; color: #3A2F27; background: #fff; text-decoration: none; }
+.video-fallback.preview { position: absolute; inset: 0; place-items: center; padding: 0; background: rgba(58,47,39,.35); }
+.video-fallback.preview > svg { width: 40%; height: 40%; max-width: 30px; }
 /* Home-screen shortcut invitation (components/InstallShortcut.tsx). In the page flow on phones so it
    never covers the bottom sheets and fixed buttons; a corner card on tablets, clear of the sidebar. */
 .install-shortcut { margin: 12px 14px 0; padding: 12px 12px 12px 14px; border: 1px solid #CDE6E0; border-radius: 18px; background: var(--surface); box-shadow: 0 8px 24px rgba(0,115,95,.10); }

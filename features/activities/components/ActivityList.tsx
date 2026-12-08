@@ -5,7 +5,8 @@ import { ChevronLeft, ChevronRight, Download, Search, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import ActivityDatePicker from "@/features/activities/components/ActivityDatePicker";
-import PresignedImage from "@/components/PresignedImage";
+import ActivityMediaItem from "@/features/activities/components/ActivityMedia";
+import { mediaCountLabel, type ActivityMedia } from "@/features/activities/visibility";
 import type { Activity } from "@/features/activities/types";
 import type { ChildProfile } from "@/features/family/types";
 import {
@@ -41,7 +42,7 @@ export default function ActivityList({ items, child }: { items: readonly Activit
     [items, state, query],
   );
   const visibleItems = filtered.slice(0, shown);
-  const photoCount = filtered.reduce((total, item) => total + item.photos, 0);
+  const mediaCounts = filtered.reduce((total, item) => ({ photos: total.photos + item.photos, videos: total.videos + item.videos }), { photos: 0, videos: 0 });
   const remaining = filtered.length - visibleItems.length;
 
   function update(changes: Partial<ActivityListState>) {
@@ -61,11 +62,11 @@ export default function ActivityList({ items, child }: { items: readonly Activit
   const selectionLabel = mode === "all" ? "" : formatSelection(mode, date);
   const emptyCopy = mode === "all" ? "Coba gunakan kata kunci yang berbeda." : query ? `Tidak ada aktivitas yang cocok pada ${selectionLabel}.` : `Belum ada aktivitas yang dibagikan pada ${selectionLabel}.`;
 
-  function downloadActivity(activity: Activity, activeImage?: string) {
+  function downloadActivity(activity: Activity, activeMedia?: ActivityMedia) {
     const slide = slides[activity.slug] || 0;
-    if (activeImage) {
+    if (activeMedia) {
       const link = document.createElement("a");
-      link.href = activeImage;
+      link.href = activeMedia.url;
       link.download = `${activity.slug}-${slide + 1}`;
       link.target = "_blank";
       link.rel = "noreferrer";
@@ -107,7 +108,7 @@ export default function ActivityList({ items, child }: { items: readonly Activit
           {mode !== "all" && <strong className="summary-selection">{selectionLabel}</strong>}
           {mode === "week" && <span className="summary-hint"> · Senin sampai Jumat</span>}
           {mode === "range" && <span className="summary-hint"> · {RANGE_DAYS} hari</span>}
-          <span className="summary-count">{mode !== "all" && <span className="summary-hint"> · </span>}{filtered.length} aktivitas · {photoCount} foto</span>
+          <span className="summary-count">{mode !== "all" && <span className="summary-hint"> · </span>}{filtered.length} aktivitas · {mediaCountLabel(mediaCounts)}</span>
           {mode !== "all" && <button type="button" className="summary-reset" onClick={() => updateDate(mode === "range" ? lastThirtyDaysStart() : todayKey())}>{mode === "range" ? "30 hari terakhir" : "Hari ini"}</button>}
           {mode !== "all" && <button type="button" onClick={() => updateMode("all")}><X aria-hidden="true" /> Tampilkan semua</button>}
         </p>
@@ -115,15 +116,16 @@ export default function ActivityList({ items, child }: { items: readonly Activit
       <div className="guardian-social-feed">
         {visibleItems.map((activity) => {
           const slide = slides[activity.slug] || 0;
-          const images = activity.imageUrls || [];
+          const images = activity.media || [];
           const totalImages = images.length || 1;
           const currentImage = images[slide % totalImages];
+          const isVideo = currentImage?.kind === "video";
           return (
             <article className="social-post panel" key={activity.slug}>
               <header><span className="post-avatar">{activity.teacher.replace("Bu ", "B").slice(0, 2)}</span><div><strong>{activity.teacher}</strong><small>{child.className} · {activity.date}, {activity.time}</small></div><b>✓ {child.name} ditandai</b></header>
-              <div className={`post-carousel ${activity.tone}`}>
-                {currentImage ? <PresignedImage className="post-image" src={currentImage} alt={`${activity.title} ${slide + 1}`} /> : <span className="post-scene" aria-label={`${child.name} mengikuti ${activity.title}`}>{slide ? activity.secondaryEmoji : activity.emoji}</span>}
-                {images.length > 1 && <><button type="button" aria-label="Foto sebelumnya" onClick={() => setSlides((current) => ({ ...current, [activity.slug]: (slide - 1 + images.length) % images.length }))}><ChevronLeft /></button><button type="button" aria-label="Foto berikutnya" onClick={() => setSlides((current) => ({ ...current, [activity.slug]: (slide + 1) % images.length }))}><ChevronRight /></button><span className="post-counter">{slide + 1}/{images.length}</span><div className="post-dots">{images.map((_, index) => <i key={index} className={slide === index ? "active" : ""} />)}</div></>}
+              <div className={`post-carousel ${activity.tone}${isVideo ? " is-video" : ""}`}>
+                {currentImage ? <ActivityMediaItem key={currentImage.url} className="post-image" item={currentImage} alt={`${activity.title} ${slide + 1}`} /> : <span className="post-scene" aria-label={`${child.name} mengikuti ${activity.title}`}>{slide ? activity.secondaryEmoji : activity.emoji}</span>}
+                {images.length > 1 && <><button type="button" aria-label="Media sebelumnya" onClick={() => setSlides((current) => ({ ...current, [activity.slug]: (slide - 1 + images.length) % images.length }))}><ChevronLeft /></button><button type="button" aria-label="Media berikutnya" onClick={() => setSlides((current) => ({ ...current, [activity.slug]: (slide + 1) % images.length }))}><ChevronRight /></button><span className="post-counter">{slide + 1}/{images.length}</span><div className="post-dots">{images.map((_, index) => <i key={index} className={slide === index ? "active" : ""} />)}</div></>}
               </div>
               <div className="post-content">
                 <h3 className="post-title">{activity.title}</h3>
@@ -131,7 +133,7 @@ export default function ActivityList({ items, child }: { items: readonly Activit
                 <div className="tag-list">{activity.skills.map((skill) => <span key={skill}>{skill}</span>)}</div>
                 <div className="post-footer">
                   <Link className="post-detail-link" href={`/dashboard/activities/${activity.slug}`}>Baca catatan lengkap</Link>
-                  <button type="button" aria-label={`Unduh foto ${activity.title}`} onClick={() => downloadActivity(activity, currentImage)}><Download /></button>
+                  <button type="button" aria-label={`Unduh ${isVideo ? "video" : "foto"} ${activity.title}`} onClick={() => downloadActivity(activity, currentImage)}><Download /></button>
                 </div>
               </div>
             </article>

@@ -3,7 +3,8 @@ import { ArrowRight, CalendarDays, CheckCircle2, Clock3, Images, ReceiptText, Sp
 import BillReminderDialog from "@/features/dashboard/components/BillReminderDialog";
 import InvoicePaymentActions from "@/features/payments/components/InvoicePaymentActions";
 import PaymentVerificationStatus from "@/features/payments/components/PaymentVerificationStatus";
-import PresignedImage from "@/components/PresignedImage";
+import ActivityMediaItem from "@/features/activities/components/ActivityMedia";
+import { coverMediaOf, mediaCountLabel } from "@/features/activities/visibility";
 import type { Activity } from "@/features/activities/types";
 import type { ChildProfile } from "@/features/family/types";
 import type { Invoice } from "@/features/payments/types";
@@ -29,7 +30,7 @@ export type DashboardViewProps = {
 export default function DashboardView({ guardianName, child, childQuery, invoices, activities, gatewayEnabled = false }: DashboardViewProps) {
   const openBill = latestOpenInvoice(invoices);
   const [latest, ...more] = recentActivities(activities, 4);
-  const latestImage = latest?.imageUrls?.[0];
+  const latestImage = coverMediaOf(latest?.media);
   const nickname = child.nickname || child.firstName;
 
   return (
@@ -106,11 +107,11 @@ export default function DashboardView({ guardianName, child, childQuery, invoice
             <Link className="gd-feature" href={`/dashboard/activities/${latest.slug}${childQuery}`}>
               <div className={`gd-feature-art ${latest.tone}`}>
                 {latestImage ? (
-                  <PresignedImage src={latestImage} alt={latest.title} />
+                  <ActivityMediaItem item={latestImage} alt={latest.title} preview />
                 ) : (
                   <span>{latest.emoji}</span>
                 )}
-                <b><Images aria-hidden="true" /> {latest.photos} foto</b>
+                <b><Images aria-hidden="true" /> {mediaCountLabel(latest)}</b>
               </div>
               <div className="gd-feature-copy">
                 <span className="activity-date"><CalendarDays aria-hidden="true" /> {latest.date}{latest.time ? ` · ${latest.time}` : ""}</span>
@@ -128,10 +129,10 @@ export default function DashboardView({ guardianName, child, childQuery, invoice
               {more.map((activity) => (
                 <li key={activity.slug}>
                   <Link href={`/dashboard/activities/${activity.slug}${childQuery}`}>
-                    <span className={`gd-more-thumb ${activity.tone}`}>{activity.imageUrls?.[0] ? (
-                      <PresignedImage src={activity.imageUrls[0]} alt="" />
+                    <span className={`gd-more-thumb ${activity.tone}`}>{coverMediaOf(activity.media) ? (
+                      <ActivityMediaItem item={coverMediaOf(activity.media)!} alt="" preview />
                     ) : activity.emoji}</span>
-                    <span className="gd-more-copy"><strong>{activity.title}</strong><small>{activity.date} · {activity.photos} foto</small></span>
+                    <span className="gd-more-copy"><strong>{activity.title}</strong><small>{activity.date} · {mediaCountLabel(activity)}</small></span>
                     <ArrowRight aria-hidden="true" />
                   </Link>
                 </li>

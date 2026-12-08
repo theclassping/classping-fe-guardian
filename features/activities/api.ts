@@ -2,7 +2,7 @@
 import { formatLongDate, formatTime } from "@/lib/format";
 import { positiveId, recordsOrNull } from "@/lib/records";
 import { get } from "@/lib/server-api";
-import { photosForStudent, studentCaption, type StudentPhoto } from "@/features/activities/visibility";
+import { activityMediaOf, photosForStudent, studentCaption, type StudentPhoto } from "@/features/activities/visibility";
 import type { Activity, ApiActivity, ApiClassTeacher, ApiStudentLink } from "@/features/activities/types";
 
 /** One lookup per class-teacher assignment while building a list. */
@@ -54,6 +54,8 @@ export async function teacherForActivity(activity: ApiActivity, cache: TeacherCa
 /** Backend activity → card/detail view. Missing fields get neutral defaults, never invented content. */
 function mapActivity(item: ApiActivity, { slug, studentId, teacher, noteFallback }: { slug: string; studentId?: number; teacher: string; noteFallback: string }): Activity {
   const visibleImages = photosForStudent(item.activity_images, studentId);
+  const media = activityMediaOf(visibleImages);
+  const videos = media.filter((entry) => entry.kind === "video").length;
   const description = item.description || "Catatan aktivitas dari sekolah.";
   return {
     slug,
@@ -63,14 +65,15 @@ function mapActivity(item: ApiActivity, { slug, studentId, teacher, noteFallback
     emoji: "🎨",
     secondaryEmoji: "📷",
     tone: "mint",
-    photos: visibleImages.length,
+    photos: media.length - videos,
+    videos,
     summary: description,
     description,
     teacher,
     // The note is the teacher's caption on this child's own photos; the description is shown separately.
     teacherNote: studentCaption(item.activity_images, studentId) || noteFallback,
     skills: [],
-    imageUrls: visibleImages.map((image) => image.image_url).filter((url): url is string => Boolean(url)),
+    media,
     occurredAt: item.activity_date || item.updated_at || item.created_at,
   };
 }

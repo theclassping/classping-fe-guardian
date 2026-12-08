@@ -48,7 +48,7 @@ describe("latest open bill", () => {
 
 describe("latest activity", () => {
   const activity = (slug: string, occurredAt?: string): Activity => ({
-    slug, title: slug, date: "", time: "", emoji: "🎨", secondaryEmoji: "📷", tone: "mint", photos: 0,
+    slug, title: slug, date: "", time: "", emoji: "🎨", secondaryEmoji: "📷", tone: "mint", photos: 0, videos: 0,
     summary: "", description: "", teacher: "Bu Guru", teacherNote: "", skills: [], occurredAt,
   });
 
