@@ -1,15 +1,16 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { ArrowRight, Download, Eye, EyeOff, FileText, LockKeyhole, Mail } from "lucide-react";
+import { ArrowRight, Download, Eye, EyeOff, FileText, LockKeyhole, UserRound } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Brand from "@/components/Brand";
+import { parseLoginIdentifier } from "@/features/auth/login-identifier";
 
 export default function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState("");
@@ -19,8 +20,13 @@ export default function LoginForm() {
     event.preventDefault();
     setError("");
 
-    if (!email || !password) {
-      setError("Email dan kata sandi wajib diisi.");
+    if (!identifier.trim() || !password) {
+      setError("Email atau nomor HP dan kata sandi wajib diisi.");
+      return;
+    }
+    const credentials = parseLoginIdentifier(identifier);
+    if (!credentials) {
+      setError("Masukkan alamat email atau nomor HP yang valid.");
       return;
     }
 
@@ -29,12 +35,12 @@ export default function LoginForm() {
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password, remember }),
+        body: JSON.stringify({ ...credentials, password, remember }),
       });
       const data = (await response.json()) as { detail?: string };
 
       if (!response.ok) {
-        setError(data.detail || "Email atau kata sandi tidak sesuai.");
+        setError(data.detail || "Akun atau kata sandi tidak sesuai.");
         return;
       }
 
@@ -62,16 +68,18 @@ export default function LoginForm() {
         </p>
 
         <form onSubmit={handleSubmit} noValidate>
-          <label htmlFor="loginEmail">Alamat email</label>
+          <label htmlFor="loginIdentifier">Email atau nomor HP</label>
           <div className="login-input">
-            <Mail aria-hidden="true" />
+            <UserRound aria-hidden="true" />
             <input
-              id="loginEmail"
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              id="loginIdentifier"
+              type="text"
+              value={identifier}
+              onChange={(event) => setIdentifier(event.target.value)}
               autoComplete="username"
-              placeholder="nama@email.com"
+              autoCapitalize="none"
+              spellCheck={false}
+              placeholder="nama@email.com atau 0812xxxxxxxx"
               required
             />
           </div>
