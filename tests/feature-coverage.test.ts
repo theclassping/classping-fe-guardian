@@ -55,6 +55,8 @@ describe("ClassPing Guardian feature smoke coverage", () => {
     expect(read("features/assessments/components/AssessmentList.tsx")).toContain("setQuery");
     expect(read("app/dashboard/payments/[slug]/page.tsx")).toContain("InvoicePaymentActions");
     expect(read("features/payments/components/InvoicePaymentActions.tsx")).toContain("PaymentReceiptDialog");
+    expect(read("features/payments/components/InvoicePaymentActions.tsx")).toContain("onlineHref={onlineHref}");
+    expect(read("features/dashboard/components/BillReminderDialog.tsx")).toContain("requestPaymentDialog(triggerId)");
   });
 
   it("keeps all authentication endpoints available", () => {

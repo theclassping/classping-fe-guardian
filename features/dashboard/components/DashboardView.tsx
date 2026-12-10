@@ -9,6 +9,7 @@ import type { Activity } from "@/features/activities/types";
 import type { ChildProfile } from "@/features/family/types";
 import type { Invoice } from "@/features/payments/types";
 import { greetingFor, latestOpenInvoice, recentActivities } from "@/features/dashboard/selectors";
+import { isPayableOnline } from "@/features/payments/helpers";
 
 const PAY_TRIGGER_ID = "dashboard-pay-trigger";
 
@@ -75,7 +76,7 @@ export default function DashboardView({ guardianName, child, childQuery, invoice
                 <>
                   <InvoicePaymentActions child={child} invoice={openBill.invoice} gatewayEnabled={gatewayEnabled} childQuery={childQuery} triggerId={PAY_TRIGGER_ID} />
                   <p className="gd-bill-hint">{gatewayEnabled ? "Bayar online agar tagihan langsung lunas, atau transfer ke rekening sekolah lalu unggah buktinya. Verifikasi manual biasanya selesai dalam 1 hari kerja." : "Transfer ke rekening sekolah, lalu unggah buktinya di sini. Verifikasi biasanya selesai dalam 1 hari kerja."}</p>
-                  <BillReminderDialog childName={nickname} feeType={openBill.invoice.feeType} month={openBill.invoice.month} amount={openBill.invoice.amount} dueDate={openBill.invoice.dueDate} detailHref={`/dashboard/payments/${openBill.invoice.slug}${childQuery}`} triggerId={PAY_TRIGGER_ID} />
+                  <BillReminderDialog childName={nickname} feeType={openBill.invoice.feeType} month={openBill.invoice.month} amount={openBill.invoice.amount} dueDate={openBill.invoice.dueDate} detailHref={`/dashboard/payments/${openBill.invoice.slug}${childQuery}`} triggerId={PAY_TRIGGER_ID} online={gatewayEnabled && isPayableOnline(openBill.invoice)} />
                 </>
               ) : (
                 <PaymentVerificationStatus live={false} />
