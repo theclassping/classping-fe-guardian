@@ -66,8 +66,11 @@ async function resolveLinkedStudents(apiBase: string, accessToken: string, user:
 
 export async function POST(request: NextRequest) {
   try {
-    const body = (await request.json()) as { email?: string; password?: string; remember?: boolean };
-    if (!body.email || !body.password) return errorResponse("Email dan kata sandi wajib diisi.", 400);
+    const body = (await request.json()) as { email?: string; phone_number?: string; password?: string; remember?: boolean };
+    const email = body.email?.trim();
+    const phoneNumber = body.phone_number?.trim();
+    if ((!email && !phoneNumber) || !body.password) return errorResponse("Email atau nomor HP dan kata sandi wajib diisi.", 400);
+    const credentials = email ? { email } : { phone_number: phoneNumber };
 
     const apiBase = backendOrigin();
     if (!apiBase) return errorResponse("Server autentikasi belum dikonfigurasi.", 503);
@@ -75,12 +78,12 @@ export async function POST(request: NextRequest) {
     const tokenResponse = await fetch(`${apiBase}/api/auth/login/`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: body.email, password: body.password }),
+      body: JSON.stringify({ ...credentials, password: body.password }),
       cache: "no-store",
     });
     const tokens = (await tokenResponse.json()) as { access?: string; refresh?: string; student_id?: number; user?: BackendUser; detail?: string };
     if (!tokenResponse.ok || !tokens.access || !tokens.refresh) {
-      return errorResponse(tokens.detail || "Email atau kata sandi tidak sesuai.", tokenResponse.status || 401);
+      return errorResponse(tokens.detail || (email ? "Email atau kata sandi tidak sesuai." : "Nomor HP atau kata sandi tidak sesuai."), tokenResponse.status || 401);
     }
 
     const userId = tokens.user?.id ?? accessTokenClaims(tokens.access).user_id;
@@ -97,7 +100,7 @@ export async function POST(request: NextRequest) {
       const guardians = guardiansResponse.ok ? ((await guardiansResponse.json()) as BackendGuardian[]) : [];
       const guardian = Array.isArray(guardians) ? guardians.find((item) => guardianUserId(item) === Number(userId)) : undefined;
       if (!guardian) return errorResponse("Profil pengguna tidak dapat dimuat.", 502);
-      user = { id: Number(userId), name: guardian.name, email: guardian.email || body.email, role: "PARENT" };
+      user = { id: Number(userId), name: guardian.name, email: guardian.email || email, role: "PARENT" };
     }
 
     if (user.role !== "PARENT" && user.role !== "ADMIN") {
@@ -115,7 +118,7 @@ export async function POST(request: NextRequest) {
       student_id: students[0].id,
       students,
       name: user.full_name || user.name || fullName(user.first_name, user.last_name) || "Pengguna ClassPing",
-      email: user.email || body.email,
+      email: user.email || email || "",
       role: user.role,
     };
     const response = NextResponse.json({ success: true, user: identity, student_id: identity.student_id, students: identity.students });

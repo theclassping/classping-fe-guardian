@@ -2,7 +2,8 @@
 
 | ID | Area | Scenario | Expected result |
 | --- | --- | --- | --- |
-| AUTH-01 | Login | Submit with an empty email or password | The form shows “Email dan kata sandi wajib diisi.” and does not call the API. |
+| AUTH-01 | Login | Submit with an empty email/phone or password | The form shows “Email atau nomor HP dan kata sandi wajib diisi.” and does not call the API. |
+| AUTH-01b | Login | Enter a phone number such as `0812-3456-7890` | The API is called with `phone_number: "081234567890"` instead of `email`. |
 | AUTH-02 | Login | Submit valid credentials and receive HTTP 200 | The user is redirected to `/dashboard` and the router refreshes. |
 | AUTH-03 | Login | API returns an error detail | The returned detail is shown as an accessible alert. |
 | AUTH-04 | Login | Toggle password visibility | The password input changes between `password` and `text`. |

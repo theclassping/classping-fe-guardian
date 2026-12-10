@@ -23,7 +23,7 @@ describe("login API route", () => {
 
     expect(response.status).toBe(400);
     await expect(response.json()).resolves.toEqual({
-      detail: "Email dan kata sandi wajib diisi.",
+      detail: "Email atau nomor HP dan kata sandi wajib diisi.",
     });
   });
 
@@ -118,6 +118,35 @@ describe("login API route", () => {
       "https://api.example.test/api/student-guardians/",
       "https://api.example.test/api/students/",
     ]);
+  });
+
+  it("forwards a phone number login to the backend", async () => {
+    vi.stubEnv("DJANGO_API_URL", "https://api.example.test");
+    const backendFetch = vi.fn().mockResolvedValueOnce(Response.json({
+      access: "access-from-login",
+      refresh: "refresh-from-login",
+      user: {
+        id: 10, full_name: "Parent Name", role: "PARENT",
+        guardian_students: [{ id: 8, student_id: 6, first_name: "Pratama" }],
+      },
+    }));
+    vi.stubGlobal("fetch", backendFetch);
+    const { POST } = await import("@/app/api/auth/login/route");
+    const response = await POST(loginRequest({ phone_number: "081234567890", password: "password" }));
+
+    expect(response.status).toBe(200);
+    expect(JSON.parse(backendFetch.mock.calls[0][1].body)).toEqual({ phone_number: "081234567890", password: "password" });
+    await expect(response.json()).resolves.toMatchObject({ user: { id: 10, email: "", role: "PARENT" } });
+  });
+
+  it("explains a rejected phone number login", async () => {
+    vi.stubEnv("DJANGO_API_URL", "https://api.example.test");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(Response.json({}, { status: 401 })));
+    const { POST } = await import("@/app/api/auth/login/route");
+    const response = await POST(loginRequest({ phone_number: "081234567890", password: "wrong" }));
+
+    expect(response.status).toBe(401);
+    await expect(response.json()).resolves.toEqual({ detail: "Nomor HP atau kata sandi tidak sesuai." });
   });
 
   it("rejects a returned user with a role outside the guardian portal", async () => {
