@@ -29,17 +29,18 @@ export default function InvoicePaymentActions({ child, invoice: current, gateway
     );
   }
   const online = gatewayEnabled && isPayableOnline(current);
+  const onlineHref = online ? checkoutHref([current.slug], childQuery) : undefined;
   return (
     <div className="invoice-actions">
-      {online && (
+      {onlineHref && (
         <div className="gateway-option">
-          <Link className="primary-button" href={checkoutHref([current.slug], childQuery)}><CreditCard aria-hidden="true" /> Bayar online</Link>
+          <Link className="primary-button" href={onlineHref}><CreditCard aria-hidden="true" /> Bayar online</Link>
           <small>Virtual Account, e-wallet, kartu kredit, atau e-commerce. Tagihan langsung lunas tanpa verifikasi manual.</small>
         </div>
       )}
       <div className={online ? "manual-option" : undefined}>
         {online && <span className="invoice-actions-divider">atau</span>}
-        <PaymentReceiptDialog child={child} invoices={[current]} triggerId={triggerId} triggerLabel={current.rejectionReason ? "Unggah bukti pembayaran baru" : online ? "Transfer manual & unggah bukti" : "Lanjutkan pembayaran"} />
+        <PaymentReceiptDialog child={child} invoices={[current]} triggerId={triggerId} onlineHref={onlineHref} triggerLabel={current.rejectionReason ? "Unggah bukti pembayaran baru" : online ? "Transfer manual & unggah bukti" : "Lanjutkan pembayaran"} />
       </div>
     </div>
   );

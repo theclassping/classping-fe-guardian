@@ -38,6 +38,7 @@
 | PAYMENT-02 | Payment proof | Choose an unsupported file type or file over 10 MB | Submission is blocked with a validation message and no API request is made. |
 | PAYMENT-03 | Payment proof | Submit a valid proof for a backend invoice | The file is presigned, uploaded, and submitted through `POST /api/payments/`. |
 | PAYMENT-04 | Payment proof | Submit a static/demo invoice | The UI explains that a backend invoice ID is required instead of pretending the payment was sent. |
+| PAYMENT-05 | Payment dialog | On a branch with the payment gateway, open the home page after login and click “Lanjutkan pembayaran” in the bill reminder | The dialog offers “Bayar online” (selected, leading to checkout) and “Transfer manual” (the proof upload form). Without the gateway it shows the proof upload only. |
 
 ## Full feature acceptance matrix
 

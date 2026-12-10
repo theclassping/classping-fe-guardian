@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Invoice } from "@/features/payments/types";
-import { invoicePaymentState, latestPayment, submitPaymentProof, verifiedPaymentProofUrl } from "@/features/payments/helpers";
+import { initialPaymentWay, invoicePaymentState, latestPayment, submitPaymentProof, verifiedPaymentProofUrl } from "@/features/payments/helpers";
 
 vi.mock("next/headers", () => ({
   cookies: async () => ({
@@ -170,6 +170,19 @@ describe("guardian payment lifecycle", () => {
 
   it("does not offer upload for a paid invoice that lacks a proof", () => {
     expect(invoicePaymentState({ ...invoice, status: "Paid" })).toBe("paid");
+  });
+});
+
+describe("payment dialog", () => {
+  it("opens on online payment when the bill can be paid through the gateway, unless a way was asked for", () => {
+    expect(initialPaymentWay(true)).toBe("online");
+    expect(initialPaymentWay(true, "manual")).toBe("manual");
+    expect(initialPaymentWay(true, "online")).toBe("online");
+  });
+
+  it("only offers the manual proof upload when online payment is not available", () => {
+    expect(initialPaymentWay(false)).toBe("manual");
+    expect(initialPaymentWay(false, "online")).toBe("manual");
   });
 });
 

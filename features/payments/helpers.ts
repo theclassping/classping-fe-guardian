@@ -65,6 +65,18 @@ export function isPayableOnline(invoice: Invoice) {
   return invoicePaymentState(invoice) === "unpaid" && remainingAmount(invoice) > 0 && invoice.payableViaGateway !== false && !invoice.pendingGatewayPayment;
 }
 
+/** How a guardian settles a bill: through the payment gateway, or by transferring and uploading proof. */
+export type PaymentWay = "online" | "manual";
+
+/**
+ * Which way the payment dialog opens on. Online is offered first whenever the
+ * bill can be paid through the gateway, unless the guardian asked for a way.
+ */
+export function initialPaymentWay(onlineAvailable: boolean, requested?: PaymentWay): PaymentWay {
+  if (!onlineAvailable) return "manual";
+  return requested || "online";
+}
+
 export function isVerifiedPayment(payment?: ApiPayment) {
   return ["completed", "verified", "approved", "paid"].includes(normalizedStatus(payment?.status || payment?.payment_status));
 }
