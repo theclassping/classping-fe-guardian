@@ -11,14 +11,18 @@ import {
   Home,
   Mail,
   Menu,
+  MessageCircle,
   ReceiptText,
   Settings,
   Sparkles,
   UserRound,
   X,
 } from "lucide-react";
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Brand from "@/components/Brand";
+import SupportLink from "@/components/SupportLink";
+import HelpMenu from "@/components/layout/HelpMenu";
+import { setSupportIdentity } from "@/lib/support";
 import LogoutButton from "@/features/auth/components/LogoutButton";
 import type { GuardianIdentity } from "@/lib/auth";
 import type { GuardianNotification } from "@/features/notifications/api";
@@ -61,6 +65,7 @@ export default function GuardianShell({ identity, currentStudentId, currentChild
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   // Server-rendered notifications, replaced by the periodic refresh until the server sends a new list.
   const [fetchedNotifications, setFetchedNotifications] = useState<{ source: GuardianNotification[]; items: GuardianNotification[] } | null>(null);
   const notifications = fetchedNotifications?.source === initialNotifications ? fetchedNotifications.items : initialNotifications;
@@ -143,12 +148,14 @@ export default function GuardianShell({ identity, currentStudentId, currentChild
       if (!menuArea.current?.contains(event.target as Node)) {
         setProfileOpen(false);
         setNotificationsOpen(false);
+        setHelpOpen(false);
       }
     }
     function closeOnEscape(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setProfileOpen(false);
         setNotificationsOpen(false);
+        setHelpOpen(false);
         setContactOpen(false);
       }
     }
@@ -159,6 +166,11 @@ export default function GuardianShell({ identity, currentStudentId, currentChild
       document.removeEventListener("keydown", closeOnEscape);
     };
   }, []);
+
+  const supportSchool = school?.name || "";
+  const supportIdentity = useMemo(() => ({ school: supportSchool, child: child.name, account: identity.name, contact: identity.email }), [supportSchool, child.name, identity.name, identity.email]);
+  useEffect(() => { setSupportIdentity(supportIdentity); }, [supportIdentity]);
+  const openHelp = useCallback(() => { setHelpOpen(true); setProfileOpen(false); setNotificationsOpen(false); }, []);
 
   const mainNavigation: NavItem[] = [
     { href: "/dashboard", label: "Beranda", icon: Home, exact: true },
@@ -188,8 +200,9 @@ export default function GuardianShell({ identity, currentStudentId, currentChild
           <p className="nav-label">LAINNYA</p>{navItems(supportingNavigation)}
         </nav>
         <div className="help-card guardian-help-card">
-          <CircleHelp aria-hidden="true" /><strong>Butuh bantuan?</strong><p>Hubungi sekolah untuk akun, kendala, atau masukan.</p>
+          <CircleHelp aria-hidden="true" /><strong>Butuh bantuan?</strong><p>Sekolah untuk tagihan dan data anak, tim ClassPing untuk masalah aplikasi.</p>
           <button type="button" onClick={openContact}><Mail /> Hubungi sekolah</button>
+          <SupportLink className="help-card-chat"><MessageCircle aria-hidden="true" /> Chat tim ClassPing</SupportLink>
         </div>
         <LogoutButton />
       </aside>
@@ -199,8 +212,9 @@ export default function GuardianShell({ identity, currentStudentId, currentChild
           <button className="mobile-menu" type="button" onClick={() => setSidebarOpen(true)} aria-label="Buka menu"><Menu /></button>
           <Link className="school-identity" href="/dashboard/school"><span>{initialsOf(school?.name || "") || "SK"}</span><div><strong>{school?.name || "Sekolah belum tersedia"}</strong><small>{school?.academic_year ? `Tahun Ajaran ${school.academic_year}` : "Tahun ajaran belum tersedia"}</small></div></Link>
           <div className="topbar-actions" ref={menuArea}>
-            <button className="notification-button" type="button" aria-label={`Notifikasi${unreadNotifications.length ? `, ${unreadNotifications.length} belum dibaca` : ""}`} aria-expanded={notificationsOpen} onClick={() => { setNotificationsOpen((value) => !value); setProfileOpen(false); }}><Bell />{unreadNotifications.length > 0 && <i />}</button>
-            <button className="profile-summary" type="button" aria-label={`Buka menu keluarga, anak aktif ${child.name}`} aria-expanded={profileOpen} onClick={() => { setProfileOpen((value) => !value); setNotificationsOpen(false); }}><span>{child.initials}</span><div><strong>{identity.name}</strong><small>{identity.role === "ADMIN" ? "Administrator · Mode Wali" : `Orang Tua ${child.firstName}`}</small></div><ChevronDown aria-hidden="true" /></button>
+            <button className="notification-button" type="button" aria-label={`Notifikasi${unreadNotifications.length ? `, ${unreadNotifications.length} belum dibaca` : ""}`} aria-expanded={notificationsOpen} onClick={() => { setNotificationsOpen((value) => !value); setProfileOpen(false); setHelpOpen(false); }}><Bell />{unreadNotifications.length > 0 && <i />}</button>
+            <HelpMenu open={helpOpen} onToggle={() => { setHelpOpen((value) => !value); setProfileOpen(false); setNotificationsOpen(false); }} onClose={() => setHelpOpen(false)} onOpen={openHelp} onContactSchool={openContact} schoolName={schoolName} identity={supportIdentity} />
+            <button className="profile-summary" type="button" aria-label={`Buka menu keluarga, anak aktif ${child.name}`} aria-expanded={profileOpen} onClick={() => { setProfileOpen((value) => !value); setNotificationsOpen(false); setHelpOpen(false); }}><span>{child.initials}</span><div><strong>{identity.name}</strong><small>{identity.role === "ADMIN" ? "Administrator · Mode Wali" : `Orang Tua ${child.firstName}`}</small></div><ChevronDown aria-hidden="true" /></button>
             {notificationsOpen && <div className="notification-menu" role="menu"><header><div><strong>Notifikasi {child.firstName}</strong><small>{unreadNotifications.length ? `${unreadNotifications.length} kabar belum dibaca` : "Semua kabar sudah dibaca"}</small></div><button type="button" onClick={() => markNotificationsRead(notifications.map((item) => item.id))} disabled={!unreadNotifications.length}>Tandai semua dibaca</button></header>{unreadNotifications.length ? unreadNotifications.map((item) => <Link key={item.id} href={item.href} className="fresh" onClick={() => markNotificationsRead([item.id])}><span>{item.kind === "payment" ? "Rp" : "✦"}</span><div><strong>{item.title}</strong><small>{item.copy}</small><time>{formatNotificationDate(item.occurredAt)}</time></div><i /></Link>) : <p className="notification-empty">Belum ada pembaruan baru.</p>}</div>}
             {profileOpen && <div className={`family-menu ${linkedStudents.length ? "" : "without-students"}`} role="menu"><header><span>{initialsOf(identity.name)}</span><div><strong>{identity.name}</strong><small>Wali murid</small></div></header>{linkedStudents.length > 1 && <><p>PILIH ANAK</p>{linkedStudents.map((item) => <button key={item.id} type="button" role="menuitemradio" aria-checked={item.id === selectedStudentId} className={item.id === selectedStudentId ? "active" : ""} disabled={selectingStudentId !== null} onClick={() => void selectStudent(item.id)}><span>{item.initials}</span><div><strong>{item.name}</strong><small>{item.nickname || item.name}</small></div>{item.id === selectedStudentId && <Check />}</button>)}</>}<footer><Link href="/dashboard/profile"><UserRound /> Profil {identity.name}</Link><LogoutButton className="family-menu-logout" onLogout={() => setProfileOpen(false)} /></footer></div>}
           </div>

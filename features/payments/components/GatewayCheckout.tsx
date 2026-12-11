@@ -9,6 +9,7 @@ import type { Invoice } from "@/features/payments/types";
 import { createCheckout, durationLabel, fetchChannels, gatewayPaymentHref, gatewayRedirectHref, groupChannels, newIdempotencyKey, paysOnProviderPage, type GatewayChannelsResponse, type GatewayError } from "@/features/payments/gateway";
 import { rupiah } from "@/lib/format";
 import { isPayableOnline, remainingAmount, totalRemaining } from "@/features/payments/helpers";
+import { FlowHelp } from "@/components/SupportLink";
 
 const METHOD_ICONS = { virtual_account: Building2, credit_card: CreditCard, e_commerce: ShoppingBag, e_wallet: Wallet } as const;
 
@@ -109,6 +110,7 @@ export default function GatewayCheckout({ child, invoices, listHref, childQuery 
         )}
 
         {error && <p className="form-message error" role="alert">{error}</p>}
+        <FlowHelp topic="Memilih metode pembayaran online" />
         <footer className="gateway-footer">
           <Link className="outline-button" href={listHref}>Batal</Link>
           <button className="primary-button" type="button" disabled={!selectedChannel || submitting || payable.length === 0} onClick={() => void confirm()}>{submitting ? "Menyiapkan pembayaran…" : <>Bayar sekarang <ArrowRight aria-hidden="true" /></>}</button>

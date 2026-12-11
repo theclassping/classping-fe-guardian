@@ -11,6 +11,7 @@ import PaymentVerificationStatus from "@/features/payments/components/PaymentVer
 import { resizeImageForUpload } from "@/lib/imageResize";
 import { rupiah } from "@/lib/format";
 import { proxyUrl } from "@/lib/routes";
+import { FlowHelp } from "@/components/SupportLink";
 
 /** Fired on `window` to open the payment dialog whose trigger has the given id, without choosing a way for the guardian. */
 const PAYMENT_REQUEST_EVENT = "classping:payment-request";
@@ -149,6 +150,7 @@ export default function PaymentReceiptDialog({ child, invoices, triggerLabel = "
           <p className="field-note">Pembayaran akan dikirim untuk diverifikasi oleh pihak sekolah.</p>
           </>}
           {error && <p className="form-message error" role="alert">{error}</p>}
+          <FlowHelp topic={online ? "Membayar tagihan secara online" : "Mengunggah bukti pembayaran"} />
           <footer><button className="outline-button" type="button" onClick={() => setOpen(false)} disabled={submitting}>Batal</button>{online && onlineHref ? <Link className="primary-button" href={onlineHref} onClick={() => setOpen(false)}>Lanjut bayar online <ArrowRight aria-hidden="true" /></Link> : <button className="primary-button" type="submit" disabled={submitting}>{submitting ? "Mengirim pembayaran…" : "Kirim pembayaran"}</button>}</footer>
         </form>
       </section>

@@ -39,6 +39,8 @@
 | PAYMENT-03 | Payment proof | Submit a valid proof for a backend invoice | The file is presigned, uploaded, and submitted through `POST /api/payments/`. |
 | PAYMENT-04 | Payment proof | Submit a static/demo invoice | The UI explains that a backend invoice ID is required instead of pretending the payment was sent. |
 | PAYMENT-05 | Payment dialog | On a branch with the payment gateway, open the home page after login and click “Lanjutkan pembayaran” in the bill reminder | The dialog offers “Bayar online” (selected, leading to checkout) and “Transfer manual” (the proof upload form). Without the gateway it shows the proof upload only. |
+| HELP-01 | Help | Open any page and click the “Bantuan” icon in the top bar; repeat while an error message is showing | The menu offers WhatsApp to the ClassPing team, contacting the school, and the guide. With an error on the page, a prompt and a “Laporkan masalah ini” item carry the error text in the WhatsApp message. |
+| HELP-02 | Help | Open the login, forgot-password and reset-password pages | Each has a “Hubungi tim ClassPing” link that opens WhatsApp with the page’s topic filled in. |
 
 ## Full feature acceptance matrix
 
