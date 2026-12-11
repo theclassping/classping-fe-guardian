@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { cancelGatewayPayment, fetchGatewayPayment, gatewayRedirectHref, gatewayReturnHref, handoverLink, isExpired, paysOnProviderPage, STATUS_LABELS, statusTone, timeLeft, type GatewayPayment } from "@/features/payments/gateway";
 import { formatDateTime, rupiah } from "@/lib/format";
+import { FlowHelp } from "@/components/SupportLink";
 
 const POLL_MS = 10_000;
 
@@ -155,6 +156,8 @@ export default function GatewayPaymentStatus({ paymentId, listHref, childQuery, 
             )}
 
             <p className="payment-verification-live"><RefreshCw aria-hidden="true" /> Status diperbarui otomatis setiap {returned ? 5 : 10} detik.<button type="button" onClick={() => void load()}>Periksa sekarang</button></p>
+
+            <FlowHelp topic="Menyelesaikan pembayaran online" />
 
             <div className="gateway-cancel">
               {confirmingCancel ? (

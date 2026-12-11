@@ -5,6 +5,7 @@ import { ArrowRight, Download, Eye, EyeOff, FileText, LockKeyhole, UserRound } f
 import { useRouter, useSearchParams } from "next/navigation";
 import Brand from "@/components/Brand";
 import { parseLoginIdentifier } from "@/features/auth/login-identifier";
+import SupportLink from "@/components/SupportLink";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -124,6 +125,8 @@ export default function LoginForm() {
             <ArrowRight aria-hidden="true" />
           </button>
         </form>
+
+        <p className="login-help login-support">Tidak bisa masuk? <SupportLink topic="Masuk ke portal" error={error}>Hubungi tim ClassPing</SupportLink></p>
 
         <a
           className="login-guide"
